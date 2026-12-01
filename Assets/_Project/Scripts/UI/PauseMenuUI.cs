@@ -3,6 +3,7 @@ using UnityEngine.UI;
 using UnityEngine.InputSystem;
 using UnityEngine.EventSystems;
 using Huantar.Player;
+using Huantar.AI;
 
 namespace Huantar.UI
 {
@@ -56,7 +57,7 @@ namespace Huantar.UI
             var kb = Keyboard.current;
             if (kb == null || !kb.escapeKey.wasPressedThisFrame) return;
 
-            if (BetaEndScreenUI.IsShowing) return;
+            if (BetaEndScreenUI.IsShowing || UmasCinematic.IsPlaying) return;
 
             if (notebook != null && notebook.IsOpen) { notebook.Close(); return; }
 

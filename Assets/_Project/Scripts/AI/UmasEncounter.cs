@@ -11,6 +11,9 @@ namespace Huantar.AI
         [SerializeField] Transform[] spawnPoints;
         [SerializeField] AudioSource alertSource;
 
+        [SerializeField] UmasCinematic cinematic;
+        bool cinematicPlayed;
+
         FirstPersonController player;
         bool triggered;
 
@@ -30,16 +33,36 @@ namespace Huantar.AI
             triggered = true;
 
             player = other.GetComponent<FirstPersonController>();
+
+            if (cinematic != null && !cinematicPlayed)
+            {
+                cinematicPlayed = true;
+
+                Transform[] umaTransforms = new Transform[umas.Length];
+                for (int i = 0; i < umas.Length; i++) umaTransforms[i] = umas[i].transform;
+
+                StartCoroutine(cinematic.Play(player, Camera.main.transform, umaTransforms,
+                    () => StartChase(true)));
+            }
+            else
+            {
+                StartChase(false);
+            }
+        }
+
+        void StartChase(bool fromCurrentPosition)
+        {
             player.Adrenaline = true;
 
             for (int i = 0; i < umas.Length; i++)
             {
-                Transform sp = spawnPoints[i % spawnPoints.Length];
-                umas[i].Activate(player.transform, sp.position);
+                Vector3 start = fromCurrentPosition
+                    ? umas[i].transform.position
+                    : spawnPoints[i % spawnPoints.Length].position;
+                umas[i].Activate(player.transform, start);
             }
 
-            if (alertSource != null) alertSource.Play();
-            Debug.Log("[Umas] ¡Corre!");
+            if (!fromCurrentPosition && alertSource != null) alertSource.Play();
         }
 
         public void EndEncounter()
